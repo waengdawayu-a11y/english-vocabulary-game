@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมทายคำศัพท์อังกฤษ</title>
+<meta name="claude:search" content="เกมทายคำศัพท์ภาษาอังกฤษสำหรับคนไทย ผู้เล่นเลือกหมวด (รวมคริสต์มาส) และ 5 ระดับความยาก แล้วเลือกคำแปลไทยหรือต่อตัวอักษรเป็นคำ มีคะแนนและปุ่มฟังเสียง English vocabulary quiz game.">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8f1ee;--card:#fff;--ink:#14332d;--main:#0f766e;--line:#b9d3cc;--ok:#bbf0c4;--no:#ffd0cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f201d;--card:#193029;--ink:#e6f4ef;--main:#5eead4;--line:#35564d;--ok:#1f6b35;--no:#853530;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f201d;--card:#193029;--ink:#e6f4ef;--main:#5eead4;--line:#35564d;--ok:#1f6b35;--no:#853530;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Mitr,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:24px 16px}
+h1{font-size:1.5rem;font-weight:600}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;width:100%;margin-top:10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--main)}
+.word{background:var(--card);border-radius:6px;border-top:10px solid var(--main);padding:32px 12px 16px;margin:12px 0}
+.word b{display:block;font-size:2.6rem;overflow-wrap:anywhere}
+.word button{width:auto;padding:6px 16px}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.row button{width:auto;min-width:48px;margin:0;padding:10px 14px}.row .on{border-color:var(--main);background:var(--main);color:var(--bg)}button:disabled{cursor:default;opacity:.6}button.ok,button.no{opacity:1}button.ok{background:var(--ok)}button.no{background:var(--no)}.out{font-size:1.6rem;border-radius:8px;overflow-wrap:anywhere}
+.g{color:light-dark(#15803d,#4ade80);font-weight:600}.r{color:light-dark(#c81e1e,#ff8a80);font-weight:600}
+.ok{background:var(--ok)}.no{background:var(--no)}
+</style>
+</head>
+<body>
+<main><h1>เกมทายคำศัพท์อังกฤษ</h1><div id="app"></div></main>
+<script>
+const D={
+"คริสต์มาส 🎄":"star ดาว,tree ต้นไม้,gift ของขวัญ,snow หิมะ,bell ระฆัง,candy ลูกกวาด,candle เทียน,card การ์ด,angel นางฟ้า,cookie คุกกี้,stocking ถุงเท้าแขวนของขวัญ,snowman ตุ๊กตาหิมะ,reindeer กวางเรนเดียร์,chimney ปล่องไฟ,sleigh รถลากเลื่อน,ornament ของประดับ,wreath พวงหรีดประดับ,fireplace เตาผิง,mistletoe กิ่งมิสเซิลโท,gingerbread ขนมปังขิง",
+"สัตว์":"cat แมว,dog หมา,ant มด,fish ปลา,bird นก,frog กบ,tiger เสือ,horse ม้า,snake งู,monkey ลิง,rabbit กระต่าย,buffalo ควาย,elephant ช้าง,giraffe ยีราฟ,dolphin โลมา,squirrel กระรอก,crocodile จระเข้,butterfly ผีเสื้อ,hedgehog เม่นแคระ,chameleon กิ้งก่าคาเมเลียน",
+"อาหาร":"egg ไข่,rice ข้าว,milk นม,soup ซุป,salt เกลือ,water น้ำ,bread ขนมปัง,sugar น้ำตาล,mango มะม่วง,banana กล้วย,chicken ไก่,garlic กระเทียม,vegetable ผัก,pineapple สับปะรด,mushroom เห็ด,cucumber แตงกวา,ingredient ส่วนผสม,cinnamon อบเชย,eggplant มะเขือม่วง,pomegranate ทับทิม",
+"ชีวิตประจำวัน":"car รถยนต์,book หนังสือ,work ทำงาน,house บ้าน,money เงิน,sleep นอน,school โรงเรียน,market ตลาด,friend เพื่อน,family ครอบครัว,morning ตอนเช้า,kitchen ห้องครัว,hospital โรงพยาบาล,umbrella ร่ม,neighbor เพื่อนบ้าน,medicine ยา,appointment นัดหมาย,electricity ไฟฟ้า,environment สิ่งแวดล้อม,responsibility ความรับผิดชอบ"};
+const L=["ง่ายมาก","ง่าย","ปานกลาง","ยาก","ยากมาก"];
+const app=document.getElementById('app');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let list,pool,n,score,miss,cat,lv=0,mode=0;
+function el(tag,text,parent=app){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function pick(names,cur,set){const r=el('div','');r.className='row';names.forEach((t,i)=>{const b=el('button',t,r);b.setAttribute('aria-pressed',i===cur);if(i===cur)b.className='on';b.onclick=()=>{set(i);menu()}})}
+function menu(){app.innerHTML='';el('p','รูปแบบเกม');pick(['เลือกคำแปล','ต่อคำ'],mode,i=>mode=i);el('p','ระดับความยาก');pick(L,lv,i=>lv=i);el('p','กดหมวดเพื่อเริ่มเล่น');for(const k in D)el('button',k).onclick=()=>start(k)}
+function start(k){cat=k;pool=D[k].split(',').map(s=>s.split(' '));list=draw(k);n=score=0;miss=[];ask()}
+const seen={};
+function draw(k){
+let s=seen[k]||(seen[k]=new Set());if(s.size>=pool.length)s.clear();
+const far=w=>{const i=pool.indexOf(w);return Math.max(0,lv*3-i,i-lv*3-7)};
+const r=mix(pool.filter(w=>!s.has(w[0]))).sort((a,b)=>far(a)-far(b)).slice(0,5);
+r.forEach(w=>s.add(w[0]));return r}
+function speak(en,p){if('speechSynthesis'in window)el('button','🔊 ฟังเสียง',p).onclick=()=>{const u=new SpeechSynthesisUtterance(en);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}}
+function done(ok,en,th){if(ok)score++;else miss.push(`${en} = ${th}`);el('p',(ok?'✓ ถูกต้อง ':'✗ ผิด เฉลย ')+`${en} = ${th}`).className=ok?'g':'r';el('button',n+1<list.length?'ข้อต่อไป':'ดูคะแนน').onclick=()=>{++n<list.length?ask():end()}}
+function ask(){
+app.innerHTML='';const [en,th]=list[n];
+el('div',`${L[lv]}, ข้อ ${n+1} จาก ${list.length}, ได้ ${score} คะแนน`);
+const c=el('div','');c.className='word';const big=el('b',mode?th:en,c);
+if(mode)spell(en,th,c,big);else{speak(en,c);
+const opts=mix([th,...mix(pool.filter(p=>p[0]!==en)).slice(0,[1,2,3,4,5][lv]).map(p=>p[1])]);
+const bs=opts.map(o=>{const b=el('button',o);b.onclick=()=>{bs.forEach(x=>{x.disabled=true;if(x.textContent===th)x.className='ok'});if(o!==th)b.className='no';done(o===th,en,th)};return b})}
+el('button','กลับหน้าเมนู').onclick=menu}
+function spell(en,th,c,big){
+if(lv<3)speak(en,c);
+if(!lv)el('div','ขึ้นต้นด้วย '+en[0],c);
+const out=el('p','');out.className='out';const row=el('div','');row.className='row';
+const extra=[0,0,1,2,4][lv];
+const letters=mix([...en,...mix([...'abcdefghijklmnopqrstuvwxyz']).slice(0,extra)]);
+let used=[],over=false;
+const show=()=>out.textContent=[...en].map((_,i)=>used[i]?used[i].textContent:'_').join(' ');
+const bs=letters.map(ch=>{const b=el('button',ch,row);b.onclick=()=>{if(over)return;b.disabled=true;used.push(b);show();if(used.length===en.length){over=true;const ok=used.map(x=>x.textContent).join('')===en;out.className='out '+(ok?'ok':'no');del.disabled=true;done(ok,en,th)}};return b});
+const del=el('button','⌫ ลบตัวล่าสุด');del.onclick=()=>{const b=used.pop();if(b)b.disabled=false;show()};show()}
+function end(){
+app.innerHTML='';const h=el('h2','');el('span',`ถูก ${score} คำ `,h).className='g';el('span',`ผิด ${miss.length} คำ`,h).className='r';
+if(miss.length){el('p','คำที่ควรทบทวน');miss.forEach(m=>el('div',m))}else el('p','ตอบถูกทุกข้อ เก่งมาก');
+el('button','เล่น 5 คำต่อไป').onclick=()=>start(cat);el('button','กลับหน้าเมนู').onclick=menu}
+menu();
+</script>
+</body>
+</html>
